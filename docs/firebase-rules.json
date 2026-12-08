@@ -1,0 +1,60 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+
+    "adminOnly": {
+      ".read": "auth != null && auth.token.email === 'dilanmyrka13@gmail.com'",
+      ".write": "auth != null && auth.token.email === 'dilanmyrka13@gmail.com'"
+    },
+
+    "sibio": {
+      ".read": "auth != null",
+
+      "libros":    { ".write": "auth != null && auth.token.email === 'dilanmyrka13@gmail.com'" },
+      "prestamos": { ".write": "auth != null && auth.token.email === 'dilanmyrka13@gmail.com'" },
+      "facturas":  { ".write": "auth != null && auth.token.email === 'dilanmyrka13@gmail.com'" },
+      "config":    { ".write": "auth != null && auth.token.email === 'dilanmyrka13@gmail.com'" },
+
+      "stock": {
+        ".write": "auth != null",
+        "$id": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && (auth.token.email === 'dilanmyrka13@gmail.com' || (data.exists() && newData.val() <= data.val()))"
+        }
+      },
+
+      "seq": {
+        "$n": {
+          ".write": "auth != null",
+          ".validate": "newData.isNumber() && (!data.exists() || newData.val() > data.val())"
+        }
+      },
+
+      "pedidos": {
+        ".write": "auth != null && auth.token.email === 'dilanmyrka13@gmail.com'",
+        "$id": {
+          ".write": "auth != null && (!data.exists() || data.child('cuenta').val() === auth.token.email)",
+          ".validate": "auth.token.email === 'dilanmyrka13@gmail.com' || newData.child('cuenta').val() === auth.token.email"
+        }
+      },
+
+      "movs": {
+        ".write": "auth != null && auth.token.email === 'dilanmyrka13@gmail.com'",
+        "$k": { ".write": "auth != null && !data.exists()" }
+      },
+
+      "notifs": {
+        ".write": "auth != null && auth.token.email === 'dilanmyrka13@gmail.com'",
+        "$k": { ".write": "auth != null && (!data.exists() || data.child('para').val() === auth.token.email)" }
+      },
+
+      "usuarios": {
+        ".write": "auth != null && auth.token.email === 'dilanmyrka13@gmail.com'",
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid && !data.exists()",
+          ".validate": "auth.token.email === 'dilanmyrka13@gmail.com' || newData.child('rol').val() === 'cliente'"
+        }
+      }
+    }
+  }
+}
